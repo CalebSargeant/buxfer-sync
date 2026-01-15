@@ -37,7 +37,6 @@ email_input = WebDriverWait(driver, 10).until(
     EC.presence_of_element_located((By.NAME, "email"))
 )
 password_input = driver.find_element(By.NAME, "password")
-login_button = driver.find_element(By.CLASS_NAME, "submitButton")
 
 # Enter credentials from environment variables
 email = os.environ.get("BUXFER_EMAIL")
@@ -46,31 +45,53 @@ password = os.environ.get("BUXFER_PASSWORD")
 if not email or not password:
     raise ValueError("BUXFER_EMAIL and BUXFER_PASSWORD environment variables must be set")
 
+print(f"Entering credentials for: {email}")
 email_input.send_keys(email)
 password_input.send_keys(password)
 
-# Use JavaScript to click the login button if intercepted
-try:
-    login_button.click()
-except:
-    driver.execute_script("arguments[0].click();", login_button)
+print("Submitting login form...")
 
-# Wait for the dashboard to load
-dashboard_element = WebDriverWait(driver, 10).until(
-    EC.presence_of_element_located((By.CLASS_NAME, "UINavigationItem"))  # Adjust this if necessary
-)
+# Submit the form using the password field
+password_input.submit()
+
+import time
+time.sleep(3)  # Give it a moment to process
+
+# Check for error messages
+try:
+    error_msg = driver.find_element(By.CLASS_NAME, "error")
+    print(f"ERROR on page: {error_msg.text}")
+except:
+    pass
+
+print("Waiting for login to complete...")
+
+# Wait for the dashboard to load - try URL change first
+try:
+    WebDriverWait(driver, 15).until(
+        lambda d: "login" not in d.current_url
+    )
+    print(f"Redirected to: {driver.current_url}")
+except:
+    print(f"Still at: {driver.current_url}")
+    print("Taking screenshot for debugging...")
+    driver.save_screenshot("/tmp/buxfer_login_failed.png")
+    driver.quit()
+    raise
+
 print("Login successful.")
 
 # Wait for the sync button to appear
 try:
     sync_button = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((By.CLASS_NAME, "syncAction"))
+        EC.presence_of_element_located((By.CLASS_NAME, "syncAction"))
     )
-    sync_button.click()  # Normal click
+    print("Sync button found, clicking with JavaScript...")
+    driver.execute_script("arguments[0].click();", sync_button)
     print("Sync button clicked.")
-except:
-    print("Sync button click intercepted. Trying JavaScript click...")
-    driver.execute_script("arguments[0].click();", sync_button)  # FIXED: Correct variable name
+except Exception as e:
+    print(f"Could not find sync button: {e}")
+    driver.save_screenshot("/tmp/buxfer_no_sync_button.png")
 
 # Optional: Wait for sync to complete (adjust class name if needed)
 try:
