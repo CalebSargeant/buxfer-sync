@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: buxfer-sync
+spec:
+  schedule: "0 */12 * * *"  # Run every 12 hours
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: buxfer-sync
+            image: ghcr.io/calebsargeant/buxfer-sync:latest
+            imagePullPolicy: Always
+            env:
+            - name: BUXFER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: buxfer-credentials
+                  key: BUXFER_EMAIL
+            - name: BUXFER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: buxfer-credentials
+                  key: BUXFER_PASSWORD
+            resources:
+              requests:
+                memory: "256Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+          restartPolicy: OnFailure

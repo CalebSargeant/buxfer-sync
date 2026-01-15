@@ -15,6 +15,28 @@ This automation logs into Buxfer, navigates to the dashboard, and clicks the syn
 
 ## Deployment
 
+### Using Kustomize (Recommended)
+
+1. Create and encrypt your secret:
+   ```bash
+   cd k8s/overlays/prod
+   # Edit secret.yaml with your credentials
+   # Encrypt the secret with your preferred tool (e.g., SOPS, sealed-secrets)
+   ```
+
+2. Deploy using Kustomize:
+   ```bash
+   kubectl apply -k k8s/overlays/prod
+   ```
+
+3. Verify deployment:
+   ```bash
+   kubectl get cronjob -n automation
+   kubectl get pods -n automation
+   ```
+
+### Manual Deployment
+
 1. Build and push the image:
    ```bash
    docker build -t your-registry/buxfer-sync:latest .
@@ -29,13 +51,9 @@ This automation logs into Buxfer, navigates to the dashboard, and clicks the syn
    # Edit secret.yaml with your credentials
    ```
 
-4. Encrypt and apply the secret:
+4. Apply resources:
    ```bash
    kubectl apply -f secret.yaml
-   ```
-
-5. Deploy the CronJob:
-   ```bash
    kubectl apply -f cronjob.yaml
    ```
 
