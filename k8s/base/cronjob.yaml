@@ -10,6 +10,8 @@ spec:
     spec:
       template:
         spec:
+          imagePullSecrets:
+          - name: ghcr-pull-secret
           containers:
           - name: buxfer-sync
             image: ghcr.io/calebsargeant/buxfer-sync:latest
