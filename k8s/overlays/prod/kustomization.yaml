@@ -1,11 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: automation
-
 resources:
   - ../../base
   - secret.enc.yaml
-
 images:
   - name: ghcr.io/calebsargeant/buxfer-sync
-    newTag: v1.0.0 # {"$imagepolicy": "flux-system:buxfer-sync:tag"}
+    newTag: v1.5.0 # {"$imagepolicy": "flux-system:buxfer-sync:tag"}
