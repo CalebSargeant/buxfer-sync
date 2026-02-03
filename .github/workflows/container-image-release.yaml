@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build:
-    uses: calebsargeant/reusable-workflows/.github/workflows/docker-bake-ghcr.yaml@dce9c9d5137c4b746a0fcdd488471dee1eb896dc # v1.0.17
+    uses: calebsargeant/reusable-workflows/.github/workflows/docker-bake-ghcr.yaml@ed07d06ba6cc77517b697a89cc82a9876bb49858 # v1.0.24
     with:
       image_name: buxfer-sync
       platforms: linux/amd64,arm64
