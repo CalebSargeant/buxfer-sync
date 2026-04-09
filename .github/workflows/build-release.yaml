@@ -36,7 +36,7 @@ jobs:
   # Run semantic release
   semantic-release:
     name: Semantic Release
-    uses: calebsargeant/reusable-workflows/.github/workflows/semantic-release.yaml@dce9c9d5137c4b746a0fcdd488471dee1eb896dc # v1.0.17
+    uses: calebsargeant/reusable-workflows/.github/workflows/semantic-release.yaml@98676cf3b495f978b1f9dbe22719d7cbd293b5b1 # v1.15.0
     with:
       bump: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.bump || '' }}
       working_directory: '.'
